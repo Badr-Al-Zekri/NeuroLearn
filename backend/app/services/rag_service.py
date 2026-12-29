@@ -5,6 +5,8 @@ from app.services.context_builder import context_builder
 from app.services.document_store import document_store
 from app.services.retriever import retriever_service
 
+NO_MATCH_ANSWER = "I couldn't find anything about that in this document. Try rephrasing your question."
+
 
 class RagService:
     async def retrieve(
@@ -27,7 +29,8 @@ class RagService:
         retrieval = await self.retrieve(document_id=document_id, query=message)
         context = context_builder.build(retrieval.chunks)
         if not context:
-            context = document.content[:8000]
+            # Nothing relevant was retrieved: say so instead of answering from unrelated text.
+            return ChatResponse(answer=NO_MATCH_ANSWER)
         return await ai_orchestrator.generate_grounded_chat(
             title=document.title,
             context=context,
