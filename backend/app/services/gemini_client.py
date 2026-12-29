@@ -15,7 +15,11 @@ class GeminiClient:
         self._base_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self._model}:generateContent"
 
     async def _generate_json(self, prompt: str) -> dict:
-        payload = {"contents": [{"parts": [{"text": prompt}]}]}
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            # JSON mode: without it the model sometimes returns malformed JSON and the request fails with 502.
+            "generationConfig": {"responseMimeType": "application/json"},
+        }
         async with httpx.AsyncClient(timeout=45) as client:
             response = await client.post(
                 self._base_url,
