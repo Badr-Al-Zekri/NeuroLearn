@@ -48,7 +48,11 @@ class ProgressScreen extends ConsumerWidget {
                           const Icon(Icons.check_circle_outline, color: accent, size: 36),
                           const SizedBox(height: 12),
                           Text(
-                            sessionComplete ? 'Today\'s focus session is complete.' : 'You\'re making steady progress.',
+                            sessionComplete
+                                ? 'Today\'s focus session is complete.'
+                                : completedSessions > 0
+                                ? 'You\'re making steady progress.'
+                                : 'Your progress starts with your first session.',
                             style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
                           ),
                           const SizedBox(height: 8),
@@ -60,7 +64,7 @@ class ProgressScreen extends ConsumerWidget {
                           LayoutBuilder(
                             builder: (context, constraints) {
                               final values = [
-                                _ProgressValue(label: 'Streak', value: completedSessions > 0 ? '1 day' : 'Today'),
+                                _ProgressValue(label: 'Streak', value: completedSessions > 0 ? '1 day' : '0 days'),
                                 _ProgressValue(label: 'Sessions', value: '$completedSessions'),
                                 _ProgressValue(label: 'Ideas', value: '${data.masteryCount}'),
                               ];
