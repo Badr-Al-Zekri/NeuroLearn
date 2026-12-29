@@ -29,6 +29,12 @@ def _require_document(document_id: str):
     return document
 
 
+def _check_text_length(content: str) -> None:
+    limit = get_settings().max_text_chars
+    if len(content) > limit:
+        raise HTTPException(status_code=413, detail=f"Study material is limited to {limit} characters.")
+
+
 @router.post("/upload", response_model=DocumentResponse)
 async def upload_document(
     title: str = Form(default="Untitled learning material"),
@@ -42,16 +48,20 @@ async def upload_document(
     if file is not None:
         if file.content_type != "application/pdf":
             raise HTTPException(status_code=400, detail="Only PDF uploads are supported.")
-        data = await file.read()
+        data = await file.read(settings.max_upload_mb * 1024 * 1024 + 1)
         if len(data) > settings.max_upload_mb * 1024 * 1024:
             raise HTTPException(status_code=413, detail=f"PDF uploads are limited to {settings.max_upload_mb} MB.")
         try:
             content = extract_pdf_text(data)
         except PdfExtractionError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        _check_text_length(content)
         record = await learning_orchestrator.ingest_document(title=title or file.filename or "PDF upload", kind=DocumentKind.pdf, content=content)
         return document_store.to_response(record)
 
+    _check_text_length(text or "")
+    if len(title) > 120:
+        raise HTTPException(status_code=400, detail="Titles are limited to 120 characters.")
     if len((text or "").split()) < 20:
         raise HTTPException(status_code=400, detail="Text uploads need at least 20 words.")
     request = TextUploadRequest(title=title, text=text or "")

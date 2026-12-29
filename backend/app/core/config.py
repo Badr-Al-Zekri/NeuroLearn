@@ -20,8 +20,12 @@ class Settings(BaseSettings):
     chunk_overlap_tokens: int = 90
     retrieval_top_k: int = 6
     retrieval_min_score: float = 0.18
-    cors_origins: list[str] = ["*"]
+    # Browser origins allowed to call the API. Local development is matched by the regex;
+    # set CORS_ORIGINS (JSON list) for a deployed frontend.
+    cors_origins: list[str] = []
+    cors_origin_regex: str = r"https?://(localhost|127\.0\.0\.1)(:\d+)?"
     max_upload_mb: int = 12
+    max_text_chars: int = 200_000
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
